@@ -1,0 +1,81 @@
+"use client"
+
+import { ProductionOrder } from '@/app/lib/types';
+
+export function PrintView({ order }: { order: ProductionOrder | null }) {
+  if (!order) return null;
+
+  return (
+    <div className="print-only p-8 bg-white text-black font-sans">
+      <div className="border-b-4 border-black pb-4 mb-6 flex justify-between items-end">
+        <div>
+          <h1 className="text-3xl font-bold uppercase tracking-tight">CalzadoFlow Pro</h1>
+          <p className="text-sm font-medium">SISTEMA DE CONTROL DE PRODUCCIÓN</p>
+        </div>
+        <div className="text-right">
+          <p className="text-xl font-bold">ORDEN #{order.orderId}</p>
+          <p className="text-xs">{new Date(order.creationDate).toLocaleString()}</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-8 mb-8">
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase text-gray-500">CLIENTE</label>
+          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.clientName}</p>
+        </div>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase text-gray-500">CIUDAD / DESTINO</label>
+          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.city || 'N/A'}</p>
+        </div>
+      </div>
+
+      <div className="mb-10">
+        <label className="text-[10px] font-bold uppercase text-gray-500 mb-2 block">NUMERACIÓN DEL LOTE</label>
+        <table className="w-full border-collapse border-2 border-black">
+          <thead>
+            <tr className="bg-gray-100">
+              {Object.keys(order.sizes).map(size => (
+                <th key={size} className="border-2 border-black p-3 text-center text-sm font-bold">T{size}</th>
+              ))}
+              <th className="border-2 border-black p-3 text-center text-sm font-bold bg-black text-white">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              {Object.values(order.sizes).map((qty, i) => (
+                <td key={i} className="border-2 border-black p-4 text-center text-xl font-bold">
+                  {qty || '-'}
+                </td>
+              ))}
+              <td className="border-2 border-black p-4 text-center text-2xl font-black bg-gray-50">
+                {order.totalPairs}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4 h-32 mt-12">
+        <div className="border border-black flex flex-col justify-end p-2 text-center">
+          <div className="border-t border-black pt-1">
+            <span className="text-[10px] font-bold uppercase">JEFE DE PRODUCCIÓN</span>
+          </div>
+        </div>
+        <div className="border border-black flex flex-col justify-end p-2 text-center">
+          <div className="border-t border-black pt-1">
+            <span className="text-[10px] font-bold uppercase">CONTROL DE CALIDAD</span>
+          </div>
+        </div>
+        <div className="border border-black flex flex-col justify-end p-2 text-center">
+          <div className="border-t border-black pt-1">
+            <span className="text-[10px] font-bold uppercase">ALMACÉN / DESPACHO</span>
+          </div>
+        </div>
+      </div>
+
+      <footer className="mt-12 text-center text-[10px] text-gray-400 border-t border-gray-100 pt-4">
+        Generado por CalzadoFlow Pro Management System
+      </footer>
+    </div>
+  );
+}
