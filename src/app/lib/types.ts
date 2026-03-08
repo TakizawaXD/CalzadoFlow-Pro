@@ -1,3 +1,4 @@
+
 export type ProductionStage = 
   | 'Almacén' 
   | 'Corte' 
@@ -45,7 +46,10 @@ export interface ProductionOrder {
   id: string;
   orderId: string;
   clientName: string;
+  clientPhone?: string;
   city: string;
+  material?: string;
+  color?: string;
   creationDate: string;
   stage: ProductionStage;
   sizes: Record<string, number>;

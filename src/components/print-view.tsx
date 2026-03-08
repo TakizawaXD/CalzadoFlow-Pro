@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ProductionOrder } from '@/app/lib/types';
@@ -9,11 +10,11 @@ export function PrintView({ order }: { order: ProductionOrder | null }) {
     <div className="print-only p-8 bg-white text-black font-sans">
       <div className="border-b-4 border-black pb-4 mb-6 flex justify-between items-end">
         <div>
-          <h1 className="text-3xl font-bold uppercase tracking-tight">CalzadoFlow Pro</h1>
-          <p className="text-sm font-medium">SISTEMA DE CONTROL DE PRODUCCIÓN</p>
+          <h1 className="text-3xl font-bold uppercase tracking-tight">ZAPATERÍA EL CAMINO</h1>
+          <p className="text-sm font-medium">ORDEN DE PRODUCCIÓN INDUSTRIAL</p>
         </div>
         <div className="text-right">
-          <p className="text-xl font-bold">ORDEN #{order.orderId}</p>
+          <p className="text-xl font-bold">LOTE #{order.orderId}</p>
           <p className="text-xs">{new Date(order.creationDate).toLocaleString()}</p>
         </div>
       </div>
@@ -24,8 +25,16 @@ export function PrintView({ order }: { order: ProductionOrder | null }) {
           <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.clientName}</p>
         </div>
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase text-gray-500">CIUDAD / DESTINO</label>
-          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.city || 'N/A'}</p>
+          <label className="text-[10px] font-bold uppercase text-gray-500">TELÉFONO</label>
+          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.clientPhone || 'N/A'}</p>
+        </div>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase text-gray-500">MATERIAL</label>
+          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.material || 'POR DEFINIR'}</p>
+        </div>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase text-gray-500">COLOR / REFERENCIA</label>
+          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.color || 'N/A'}</p>
         </div>
       </div>
 
@@ -58,12 +67,12 @@ export function PrintView({ order }: { order: ProductionOrder | null }) {
       <div className="grid grid-cols-3 gap-4 h-32 mt-12">
         <div className="border border-black flex flex-col justify-end p-2 text-center">
           <div className="border-t border-black pt-1">
-            <span className="text-[10px] font-bold uppercase">JEFE DE PRODUCCIÓN</span>
+            <span className="text-[10px] font-bold uppercase">JEFE DE TALLER</span>
           </div>
         </div>
         <div className="border border-black flex flex-col justify-end p-2 text-center">
           <div className="border-t border-black pt-1">
-            <span className="text-[10px] font-bold uppercase">CONTROL DE CALIDAD</span>
+            <span className="text-[10px] font-bold uppercase">OPERARIO EN TURNO</span>
           </div>
         </div>
         <div className="border border-black flex flex-col justify-end p-2 text-center">
@@ -74,7 +83,7 @@ export function PrintView({ order }: { order: ProductionOrder | null }) {
       </div>
 
       <footer className="mt-12 text-center text-[10px] text-gray-400 border-t border-gray-100 pt-4">
-        Generado por CalzadoFlow Pro Management System
+        Generado por Zapatería El Camino - CalzadoFlow Pro Management
       </footer>
     </div>
   );

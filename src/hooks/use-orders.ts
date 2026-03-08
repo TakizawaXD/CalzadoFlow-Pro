@@ -1,62 +1,65 @@
+
 "use client"
 
-import { useState, useEffect } from 'react';
-import { ProductionOrder, ProductionStage, PRODUCTION_STAGES } from '@/app/lib/types';
-
-const STORAGE_KEY = 'calzado_flow_orders';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc, serverTimestamp, query, orderBy } from 'firebase/firestore';
+import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { ProductionOrder, PRODUCTION_STAGES } from '@/app/lib/types';
 
 export function useOrders() {
-  const [orders, setOrders] = useState<ProductionOrder[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const db = useFirestore();
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        setOrders(JSON.parse(stored));
-      } catch (e) {
-        console.error("Failed to parse orders", e);
-      }
-    }
-    setIsLoaded(true);
-  }, []);
+  const ordersQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'production_orders'), orderBy('creationDate', 'desc'));
+  }, [db]);
 
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-    }
-  }, [orders, isLoaded]);
+  const { data: ordersData, isLoading } = useCollection<ProductionOrder>(ordersQuery);
+
+  const orders = ordersData || [];
 
   const addOrder = (newOrder: Omit<ProductionOrder, 'id' | 'creationDate' | 'stage'>) => {
-    const order: ProductionOrder = {
+    if (!db) return;
+    const colRef = collection(db, 'production_orders');
+    const orderData = {
       ...newOrder,
-      id: Math.random().toString(36).substr(2, 9),
       creationDate: new Date().toISOString(),
       stage: 'Almacén'
     };
-    setOrders(prev => [order, ...prev]);
+    addDocumentNonBlocking(colRef, orderData);
   };
 
   const moveOrder = (id: string) => {
-    setOrders(prev => prev.map(order => {
-      if (order.id === id) {
-        const currentIndex = PRODUCTION_STAGES.indexOf(order.stage);
-        if (currentIndex < PRODUCTION_STAGES.length - 1) {
-          return { ...order, stage: PRODUCTION_STAGES[currentIndex + 1] };
-        }
+    if (!db) return;
+    const order = orders.find(o => o.id === id);
+    if (order) {
+      const currentIndex = PRODUCTION_STAGES.indexOf(order.stage);
+      if (currentIndex < PRODUCTION_STAGES.length - 1) {
+        const docRef = doc(db, 'production_orders', id);
+        updateDocumentNonBlocking(docRef, { 
+          stage: PRODUCTION_STAGES[currentIndex + 1] 
+        });
       }
-      return order;
-    }));
+    }
   };
 
   const deleteOrder = (id: string) => {
-    setOrders(prev => prev.filter(o => o.id !== id));
+    if (!db) return;
+    const docRef = doc(db, 'production_orders', id);
+    deleteDocumentNonBlocking(docRef);
   };
 
   const stats = {
     activeOrders: orders.length,
-    totalPairs: orders.reduce((sum, order) => sum + order.totalPairs, 0)
+    totalPairs: orders.reduce((sum, order) => sum + (order.totalPairs || 0), 0)
   };
 
-  return { orders, addOrder, moveOrder, deleteOrder, stats, isLoaded };
+  return { 
+    orders, 
+    addOrder, 
+    moveOrder, 
+    deleteOrder, 
+    stats, 
+    isLoaded: !isLoading 
+  };
 }

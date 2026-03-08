@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from 'react';
@@ -7,12 +8,21 @@ import { KanbanBoard } from '@/components/kanban/kanban-board';
 import { OrderModal } from '@/components/order-modal';
 import { StatsCards } from '@/components/stats-cards';
 import { Button } from '@/components/ui/button';
-import { Plus, Factory, LogOut } from 'lucide-react';
+import { Plus, Footprints, LogOut, Loader2 } from 'lucide-react';
 import { ProductionOrder } from './lib/types';
 import { PrintView } from '@/components/print-view';
 import { Toaster } from '@/components/ui/toaster';
+import { FirebaseClientProvider } from '@/firebase';
 
 export default function ProductionApp() {
+  return (
+    <FirebaseClientProvider>
+      <AppContent />
+    </FirebaseClientProvider>
+  );
+}
+
+function AppContent() {
   const { orders, addOrder, moveOrder, stats, isLoaded } = useOrders();
   const [modalOpen, setModalOpen] = useState(false);
   const [printingOrder, setPrintingOrder] = useState<ProductionOrder | null>(null);
@@ -29,53 +39,65 @@ export default function ProductionApp() {
     window.location.reload();
   };
 
-  if (!isLoaded) return null;
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <AuthGuard>
-      <div className="min-h-screen flex flex-col no-print">
-        {/* Header */}
+      <div className="min-h-screen flex flex-col no-print bg-background/95">
+        {/* Header - Optimized for Mobile */}
         <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-4">
+          <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
-                <Factory className="text-white w-6 h-6" />
+                <Footprints className="text-white w-6 h-6" />
               </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight">CalzadoFlow Pro</h1>
-                <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground leading-none">Control de Producción</p>
+              <div className="hidden sm:block">
+                <h1 className="text-lg font-bold tracking-tight">Zapatería El Camino</h1>
+                <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground leading-none">Control Industrial</p>
+              </div>
+              <div className="sm:hidden">
+                <h1 className="text-base font-bold tracking-tight">El Camino</h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <Button 
                 onClick={() => setModalOpen(true)}
-                className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-full px-6 h-11"
+                size="sm"
+                className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-full h-9 px-4 sm:px-6"
               >
-                <Plus className="mr-2 h-5 w-5" /> Nueva Orden
+                <Plus className="mr-1 sm:mr-2 h-4 w-4" /> <span className="text-xs sm:text-sm">Nueva Orden</span>
               </Button>
-              <Button variant="ghost" size="icon" onClick={handleLogout} className="text-muted-foreground hover:text-destructive">
-                <LogOut className="h-5 w-5" />
+              <Button variant="ghost" size="icon" onClick={handleLogout} className="text-muted-foreground hover:text-destructive h-9 w-9">
+                <LogOut className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </header>
 
         {/* Dashboard Content */}
-        <main className="flex-1 container mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <main className="flex-1 container mx-auto px-4 py-6 space-y-6">
           <section>
             <StatsCards activeOrders={stats.activeOrders} totalPairs={stats.totalPairs} />
           </section>
 
-          <section className="flex-1 flex flex-col">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Flujo de Trabajo</h2>
+          <section className="flex-1 flex flex-col min-h-0">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Flujo de Trabajo Real</h2>
             </div>
-            <KanbanBoard 
-              orders={orders} 
-              onMove={moveOrder} 
-              onPrint={handlePrint} 
-            />
+            <div className="flex-1">
+              <KanbanBoard 
+                orders={orders} 
+                onMove={moveOrder} 
+                onPrint={handlePrint} 
+              />
+            </div>
           </section>
         </main>
       </div>
