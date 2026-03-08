@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ProductionOrder, STAGE_COLORS } from '@/app/lib/types';
-import { Printer, ArrowRight, CheckCircle2, MapPin, Calendar, Sparkles, Phone, Package, Palette } from 'lucide-react';
+import { Printer, ArrowRight, CheckCircle2, MapPin, Calendar, Sparkles, Phone, Package, Palette, User, Mail, Info } from 'lucide-react';
 import { orderProgressSummary } from '@/ai/flows/order-progress-summary';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface OrderCardProps {
   order: ProductionOrder;
@@ -50,8 +51,28 @@ export function OrderCard({ order, onMove, onPrint }: OrderCardProps) {
             {new Date(order.creationDate).toLocaleDateString()}
           </span>
         </div>
-        <h3 className="font-semibold text-base leading-tight truncate">{order.clientName}</h3>
+        <h3 className="font-semibold text-base leading-tight truncate flex items-center gap-2">
+          {order.clientName}
+          {order.observations && (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="w-3 h-3 text-amber-500" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs max-w-[200px]">{order.observations}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
+        </h3>
         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
+          {order.clientNit && (
+            <div className="flex items-center text-[10px] text-muted-foreground">
+              <User className="w-2.5 h-2.5 mr-1" />
+              NIT: {order.clientNit}
+            </div>
+          )}
           <div className="flex items-center text-[10px] text-muted-foreground">
             <MapPin className="w-2.5 h-2.5 mr-1" />
             {order.city}

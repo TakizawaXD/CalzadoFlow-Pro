@@ -46,7 +46,10 @@ export interface ProductionOrder {
   id: string;
   orderId: string;
   clientName: string;
+  clientNit?: string;
   clientPhone?: string;
+  clientEmail?: string;
+  clientAddress?: string;
   city: string;
   material?: string;
   color?: string;
@@ -54,4 +57,5 @@ export interface ProductionOrder {
   stage: ProductionStage;
   sizes: Record<string, number>;
   totalPairs: number;
+  observations?: string;
 }

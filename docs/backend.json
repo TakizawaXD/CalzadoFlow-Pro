@@ -21,14 +21,18 @@
         "id": { "type": "string" },
         "orderId": { "type": "string", "description": "ID visible de la orden" },
         "clientName": { "type": "string" },
+        "clientNit": { "type": "string", "description": "NIT o Cédula del cliente" },
         "clientPhone": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "clientAddress": { "type": "string" },
         "city": { "type": "string" },
         "material": { "type": "string" },
         "color": { "type": "string" },
         "creationDate": { "type": "string", "format": "date-time" },
         "stage": { "type": "string" },
         "totalPairs": { "type": "number" },
-        "sizes": { "type": "object" }
+        "sizes": { "type": "object" },
+        "observations": { "type": "string" }
       },
       "required": ["orderId", "clientName", "creationDate", "stage", "totalPairs"]
     }

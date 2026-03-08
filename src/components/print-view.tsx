@@ -19,14 +19,26 @@ export function PrintView({ order }: { order: ProductionOrder | null }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-8 mb-8">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-4 mb-8">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase text-gray-500">CLIENTE</label>
+          <label className="text-[10px] font-bold uppercase text-gray-500">CLIENTE / EMPRESA</label>
           <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.clientName}</p>
+        </div>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase text-gray-500">NIT / CÉDULA</label>
+          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.clientNit || 'N/A'}</p>
         </div>
         <div className="space-y-1">
           <label className="text-[10px] font-bold uppercase text-gray-500">TELÉFONO</label>
           <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.clientPhone || 'N/A'}</p>
+        </div>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase text-gray-500">CIUDAD / DESTINO</label>
+          <p className="text-lg font-bold border-b border-gray-300 pb-1">{order.city || 'N/A'}</p>
+        </div>
+        <div className="space-y-1 col-span-2">
+          <label className="text-[10px] font-bold uppercase text-gray-500">DIRECCIÓN DE ENTREGA</label>
+          <p className="text-md font-bold border-b border-gray-300 pb-1">{order.clientAddress || 'NO ESPECIFICADA'}</p>
         </div>
         <div className="space-y-1">
           <label className="text-[10px] font-bold uppercase text-gray-500">MATERIAL</label>
@@ -38,8 +50,15 @@ export function PrintView({ order }: { order: ProductionOrder | null }) {
         </div>
       </div>
 
+      {order.observations && (
+        <div className="mb-8 p-4 bg-gray-50 border-2 border-dashed border-gray-200">
+          <label className="text-[10px] font-bold uppercase text-gray-500 mb-1 block">OBSERVACIONES DE PRODUCCIÓN</label>
+          <p className="text-sm italic">{order.observations}</p>
+        </div>
+      )}
+
       <div className="mb-10">
-        <label className="text-[10px] font-bold uppercase text-gray-500 mb-2 block">NUMERACIÓN DEL LOTE</label>
+        <label className="text-[10px] font-bold uppercase text-gray-500 mb-2 block">NUMERACIÓN DEL LOTE (CURVA)</label>
         <table className="w-full border-collapse border-2 border-black">
           <thead>
             <tr className="bg-gray-100">
@@ -83,7 +102,7 @@ export function PrintView({ order }: { order: ProductionOrder | null }) {
       </div>
 
       <footer className="mt-12 text-center text-[10px] text-gray-400 border-t border-gray-100 pt-4">
-        Generado por Zapatería El Camino - CalzadoFlow Pro Management
+        Generado por Zapatería El Camino - CalzadoFlow Pro Management System
       </footer>
     </div>
   );
