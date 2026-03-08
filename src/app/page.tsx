@@ -27,7 +27,7 @@ export default function ProductionApp() {
 }
 
 function AppContent() {
-  const { orders, addOrder, moveOrder, stats, isLoaded } = useOrders();
+  const { orders, addOrder, moveOrder, deleteOrder, stats, isLoaded } = useOrders();
   const auth = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   const [detailsOrder, setDetailsOrder] = useState<ProductionOrder | null>(null);
@@ -43,6 +43,11 @@ function AppContent() {
   const handleLogout = async () => {
     await signOut(auth);
     window.location.reload();
+  };
+
+  const handleDelete = (id: string) => {
+    deleteOrder(id);
+    setDetailsOrder(null);
   };
 
   if (!isLoaded) {
@@ -115,6 +120,7 @@ function AppContent() {
         order={detailsOrder} 
         onOpenChange={(open) => !open && setDetailsOrder(null)} 
         onPrint={handlePrint}
+        onDelete={handleDelete}
       />
 
       <PrintView order={printingOrder} />

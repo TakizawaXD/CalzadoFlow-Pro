@@ -7,15 +7,27 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { MapPin, Phone, Mail, User, Package, Palette, Printer, Calendar, FileText } from 'lucide-react';
+import { MapPin, Phone, Mail, User, Package, Palette, Printer, Calendar, FileText, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface OrderDetailsSheetProps {
   order: ProductionOrder | null;
   onOpenChange: (open: boolean) => void;
   onPrint: (order: ProductionOrder) => void;
+  onDelete: (id: string) => void;
 }
 
-export function OrderDetailsSheet({ order, onOpenChange, onPrint }: OrderDetailsSheetProps) {
+export function OrderDetailsSheet({ order, onOpenChange, onPrint, onDelete }: OrderDetailsSheetProps) {
   if (!order) return null;
 
   return (
@@ -26,10 +38,36 @@ export function OrderDetailsSheet({ order, onOpenChange, onPrint }: OrderDetails
             <Badge className={STAGE_CHIP_COLORS[order.stage]}>
               {order.stage}
             </Badge>
-            <span className="text-xs text-muted-foreground flex items-center">
-              <Calendar className="w-3 h-3 mr-1" />
-              {new Date(order.creationDate).toLocaleDateString()}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground flex items-center">
+                <Calendar className="w-3 h-3 mr-1" />
+                {new Date(order.creationDate).toLocaleDateString()}
+              </span>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>¿Eliminar Orden de Producción?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta acción es permanente y eliminará la Orden #{order.orderId} del sistema. Esta información no se puede recuperar.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction 
+                      onClick={() => onDelete(order.id)}
+                      className="bg-destructive hover:bg-destructive/90"
+                    >
+                      Eliminar permanentemente
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
           <SheetTitle className="text-2xl font-bold tracking-tight">
             Orden #{order.orderId}
