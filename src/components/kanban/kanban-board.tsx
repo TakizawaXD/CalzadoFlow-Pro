@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ProductionOrder, PRODUCTION_STAGES, STAGE_CHIP_COLORS } from '@/app/lib/types';
@@ -8,9 +9,10 @@ interface KanbanBoardProps {
   orders: ProductionOrder[];
   onMove: (id: string) => void;
   onPrint: (order: ProductionOrder) => void;
+  onViewDetails: (order: ProductionOrder) => void;
 }
 
-export function KanbanBoard({ orders, onMove, onPrint }: KanbanBoardProps) {
+export function KanbanBoard({ orders, onMove, onPrint, onViewDetails }: KanbanBoardProps) {
   return (
     <div className="relative w-full">
       <ScrollArea className="w-full pb-6">
@@ -28,10 +30,10 @@ export function KanbanBoard({ orders, onMove, onPrint }: KanbanBoardProps) {
                   </div>
                 </div>
                 
-                <div className="flex-1 bg-secondary/20 rounded-xl p-3 border border-border/40 overflow-y-auto">
+                <div className="flex-1 bg-secondary/10 rounded-xl p-3 border border-border/40 overflow-y-auto">
                   {stageOrders.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center opacity-30 py-20 border-2 border-dashed border-border rounded-lg">
-                      <span className="text-xs font-medium">Sin órdenes</span>
+                      <span className="text-xs font-medium uppercase tracking-widest">Sin órdenes</span>
                     </div>
                   ) : (
                     stageOrders.map((order) => (
@@ -40,6 +42,7 @@ export function KanbanBoard({ orders, onMove, onPrint }: KanbanBoardProps) {
                         order={order} 
                         onMove={onMove} 
                         onPrint={onPrint} 
+                        onViewDetails={onViewDetails}
                       />
                     ))
                   )}

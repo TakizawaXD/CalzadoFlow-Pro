@@ -6,6 +6,7 @@ import { useOrders } from '@/hooks/use-orders';
 import { AuthGuard } from '@/components/auth-guard';
 import { KanbanBoard } from '@/components/kanban/kanban-board';
 import { OrderModal } from '@/components/order-modal';
+import { OrderDetailsSheet } from '@/components/order-details-sheet';
 import { StatsCards } from '@/components/stats-cards';
 import { Button } from '@/components/ui/button';
 import { Plus, Footprints, LogOut, Loader2 } from 'lucide-react';
@@ -29,6 +30,7 @@ function AppContent() {
   const { orders, addOrder, moveOrder, stats, isLoaded } = useOrders();
   const auth = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
+  const [detailsOrder, setDetailsOrder] = useState<ProductionOrder | null>(null);
   const [printingOrder, setPrintingOrder] = useState<ProductionOrder | null>(null);
 
   const handlePrint = (order: ProductionOrder) => {
@@ -99,17 +101,25 @@ function AppContent() {
               orders={orders} 
               onMove={moveOrder} 
               onPrint={handlePrint} 
+              onViewDetails={setDetailsOrder}
             />
           </div>
         </section>
       </main>
 
-      {/* Components outside the main flow */}
+      {/* Cajones (Sheets) */}
       <OrderModal 
         open={modalOpen} 
         onOpenChange={setModalOpen} 
         onSubmit={addOrder} 
       />
+      
+      <OrderDetailsSheet 
+        order={detailsOrder} 
+        onOpenChange={(open) => !open && setDetailsOrder(null)} 
+        onPrint={handlePrint}
+      />
+
       <PrintView order={printingOrder} />
       <Toaster />
     </div>
