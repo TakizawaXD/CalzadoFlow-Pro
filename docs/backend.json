@@ -1,18 +1,6 @@
 
 {
   "entities": {
-    "ProductionStage": {
-      "title": "ProductionStage",
-      "type": "object",
-      "description": "Etapa del proceso de fabricación de calzado.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "colorHex": { "type": "string" },
-        "orderIndex": { "type": "number" }
-      },
-      "required": ["id", "name", "orderIndex"]
-    },
     "ProductionOrder": {
       "title": "ProductionOrder",
       "type": "object",
