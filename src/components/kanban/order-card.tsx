@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ProductionOrder, STAGE_COLORS } from '@/app/lib/types';
-import { Printer, ArrowRight, CheckCircle2, MapPin, Calendar, Sparkles, User, Package, Palette, Info } from 'lucide-react';
+import { Printer, ArrowRight, CheckCircle2, MapPin, Calendar, Sparkles, Package, Palette, Info } from 'lucide-react';
 import { orderProgressSummary } from '@/ai/flows/order-progress-summary';
 import { Badge } from '@/components/ui/badge';
 
@@ -19,8 +19,6 @@ interface OrderCardProps {
 export function OrderCard({ order, onMove, onPrint, onViewDetails }: OrderCardProps) {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [loadingAi, setLoadingAi] = useState(false);
-
-  const activeSizes = Object.entries(order.sizes).filter(([_, qty]) => qty > 0);
 
   const handleAiSummary = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -49,15 +47,15 @@ export function OrderCard({ order, onMove, onPrint, onViewDetails }: OrderCardPr
     >
       <CardHeader className="p-4 pb-2">
         <div className="flex justify-between items-start mb-1">
-          <span className="text-xs font-bold text-primary tracking-wider uppercase">#{order.orderId}</span>
+          <span className="text-[10px] font-black text-primary tracking-widest uppercase">#{order.orderId}</span>
           <span className="text-[10px] text-muted-foreground flex items-center">
             <Calendar className="w-3 h-3 mr-1" />
             {new Date(order.creationDate).toLocaleDateString()}
           </span>
         </div>
-        <h3 className="font-semibold text-base leading-tight truncate flex items-center gap-2">
+        <h3 className="font-bold text-sm leading-tight truncate flex items-center gap-2">
           {order.clientName}
-          {order.observations && <Info className="w-3 h-3 text-amber-500 shrink-0" />}
+          {order.observations && <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse" />}
         </h3>
         <div className="flex items-center text-[10px] text-muted-foreground mt-1">
           <MapPin className="w-2.5 h-2.5 mr-1" />
@@ -66,27 +64,27 @@ export function OrderCard({ order, onMove, onPrint, onViewDetails }: OrderCardPr
       </CardHeader>
       
       <CardContent className="p-4 py-2 space-y-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {order.material && (
-            <Badge variant="secondary" className="text-[9px] h-4 px-1.5 font-normal">
-              <Package className="w-2 h-2 mr-1" /> {order.material}
+            <Badge variant="secondary" className="text-[9px] h-4 px-1.5 font-medium bg-secondary/50">
+              <Package className="w-2.5 h-2.5 mr-1" /> {order.material}
             </Badge>
           )}
           {order.color && (
-            <Badge variant="outline" className="text-[9px] h-4 px-1.5 font-normal">
-              <Palette className="w-2 h-2 mr-1" /> {order.color}
+            <Badge variant="outline" className="text-[9px] h-4 px-1.5 font-medium border-border/60">
+              <Palette className="w-2.5 h-2.5 mr-1" /> {order.color}
             </Badge>
           )}
         </div>
 
-        <div className="flex justify-between items-center bg-primary/5 rounded-lg p-2 border border-primary/10">
-          <span className="text-[10px] font-medium uppercase tracking-wider">Total</span>
-          <span className="text-xs font-bold text-primary">{order.totalPairs} Pares</span>
+        <div className="flex justify-between items-center bg-primary/5 rounded-md p-2 border border-primary/10">
+          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Lote Total</span>
+          <span className="text-xs font-black text-primary">{order.totalPairs} Pares</span>
         </div>
 
         {aiSummary && (
-          <div className="mt-2 p-2 bg-accent/5 rounded-md border border-accent/10">
-            <p className="text-[10px] leading-relaxed italic text-accent-foreground/90">{aiSummary}</p>
+          <div className="mt-2 p-2 bg-accent/5 rounded-md border border-accent/10 animate-in fade-in slide-in-from-top-1">
+            <p className="text-[9px] leading-relaxed italic text-accent-foreground/80">{aiSummary}</p>
           </div>
         )}
       </CardContent>
@@ -96,7 +94,7 @@ export function OrderCard({ order, onMove, onPrint, onViewDetails }: OrderCardPr
           <Button 
             variant="outline" 
             size="sm" 
-            className="flex-1 h-8 text-[10px]"
+            className="flex-1 h-8 text-[10px] font-bold"
             onClick={(e) => { e.stopPropagation(); onPrint(order); }}
           >
             <Printer className="w-3 h-3 mr-1" /> Ticket
@@ -104,26 +102,26 @@ export function OrderCard({ order, onMove, onPrint, onViewDetails }: OrderCardPr
           <Button 
             variant="ghost" 
             size="sm" 
-            className="flex-1 h-8 text-[10px]"
+            className="flex-1 h-8 text-[10px] font-bold group/ai"
             onClick={handleAiSummary}
             disabled={loadingAi}
           >
-            <Sparkles className={`w-3 h-3 mr-1 ${loadingAi ? 'animate-pulse text-accent' : 'text-accent'}`} /> 
-            IA
+            <Sparkles className={`w-3 h-3 mr-1 transition-colors ${loadingAi ? 'animate-pulse text-accent' : 'text-accent group-hover/ai:text-primary'}`} /> 
+            Resumen IA
           </Button>
         </div>
         
         {order.stage === 'Finalizado' ? (
-          <div className="w-full py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md flex items-center justify-center text-[10px] font-bold uppercase tracking-widest">
-            <CheckCircle2 className="w-3.5 h-3.5 mr-2" /> Terminado
+          <div className="w-full py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md flex items-center justify-center text-[10px] font-black uppercase tracking-widest">
+            <CheckCircle2 className="w-3.5 h-3.5 mr-2" /> Despachado
           </div>
         ) : (
           <Button 
             size="sm" 
-            className="w-full bg-primary hover:bg-primary/90 text-white h-8 text-xs font-medium"
+            className="w-full bg-primary hover:bg-primary/90 text-white h-8 text-xs font-bold shadow-lg shadow-primary/10"
             onClick={(e) => { e.stopPropagation(); onMove(order.id); }}
           >
-            Avanzar <ArrowRight className="ml-2 w-3.5 h-3.5" />
+            Avanzar Etapa <ArrowRight className="ml-2 w-3.5 h-3.5" />
           </Button>
         )}
       </CardFooter>

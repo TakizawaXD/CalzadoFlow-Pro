@@ -55,19 +55,16 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col no-print bg-background/95">
-      {/* Header - Optimized for Mobile */}
+      {/* Header - Optimizado para móvil */}
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 py-3 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
               <Footprints className="text-white w-6 h-6" />
             </div>
-            <div className="hidden sm:block">
-              <h1 className="text-lg font-bold tracking-tight">Zapatería El Camino</h1>
-              <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground leading-none">Control Industrial</p>
-            </div>
-            <div className="sm:hidden">
-              <h1 className="text-base font-bold tracking-tight">El Camino</h1>
+            <div className="flex flex-col">
+              <h1 className="text-sm sm:text-lg font-bold tracking-tight leading-none">Zapatería El Camino</h1>
+              <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mt-1">Control Industrial</p>
             </div>
           </div>
 
@@ -75,9 +72,9 @@ function AppContent() {
             <Button 
               onClick={() => setModalOpen(true)}
               size="sm"
-              className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-full h-9 px-4 sm:px-6"
+              className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-full h-9 px-3 sm:px-6"
             >
-              <Plus className="mr-1 sm:mr-2 h-4 w-4" /> <span className="text-xs sm:text-sm">Nueva Orden</span>
+              <Plus className="mr-0 sm:mr-2 h-4 w-4" /> <span className="hidden sm:inline text-sm">Nueva Orden</span>
             </Button>
             <Button variant="ghost" size="icon" onClick={handleLogout} className="text-muted-foreground hover:text-destructive h-9 w-9">
               <LogOut className="h-4 w-4" />
@@ -94,7 +91,7 @@ function AppContent() {
 
         <section className="flex-1 flex flex-col min-h-0">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Flujo de Trabajo Real</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Flujo de Trabajo en Planta</h2>
           </div>
           <div className="flex-1">
             <KanbanBoard 
@@ -107,7 +104,7 @@ function AppContent() {
         </section>
       </main>
 
-      {/* Cajones (Sheets) */}
+      {/* Cajones Laterales (Sheets) */}
       <OrderModal 
         open={modalOpen} 
         onOpenChange={setModalOpen} 
