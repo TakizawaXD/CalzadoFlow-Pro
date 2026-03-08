@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
@@ -10,7 +11,6 @@ export function useOrders() {
   const { user } = useUser();
 
   const ordersQuery = useMemoFirebase(() => {
-    // Solo realizamos la consulta si el usuario está autenticado y la DB lista
     if (!db || !user) return null;
     return query(collection(db, 'production_orders'), orderBy('creationDate', 'desc'));
   }, [db, user]);
@@ -25,8 +25,8 @@ export function useOrders() {
     const orderData = {
       ...newOrder,
       creationDate: new Date().toISOString(),
-      stage: 'Almacén',
-      createdBy: user.uid // Rastreabilidad
+      stage: 'Almacén' as const,
+      createdBy: user.uid
     };
     addDocumentNonBlocking(colRef, orderData);
   };

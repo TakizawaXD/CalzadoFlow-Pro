@@ -58,4 +58,5 @@ export interface ProductionOrder {
   sizes: Record<string, number>;
   totalPairs: number;
   observations?: string;
+  createdBy?: string;
 }

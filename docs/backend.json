@@ -20,7 +20,8 @@
         "stage": { "type": "string" },
         "totalPairs": { "type": "number" },
         "sizes": { "type": "object" },
-        "observations": { "type": "string" }
+        "observations": { "type": "string" },
+        "createdBy": { "type": "string" }
       },
       "required": ["orderId", "clientName", "creationDate", "stage", "totalPairs"]
     }
