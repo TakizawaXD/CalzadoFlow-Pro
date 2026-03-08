@@ -2,108 +2,24 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * CALZADOFLOW PRO - SECURITY RULES CONFIGURATION
-     * 
-     * CORE PHILOSOPHY:
-     * This ruleset implements a robust Role-Based Access Control (RBAC) model. Access to the 
-     * production system is gated by a global "Admin" role. 
-     *
-     * DATA STRUCTURE:
-     * - /roles_admin/{uid}: Marker collection where the existence of a document grants admin status.
-     * - /production_stages: Configuration for the Kanban workflow.
-     * - /production_orders: Main production tracking documents.
-     * - /production_orders/{id}/sizes: Detailed size breakdowns for each order.
-     *
-     * KEY SECURITY DECISIONS:
-     * 1. Global Authorization: Instead of per-document ownership, we use a central admin registry.
-     *    This simplifies rules and allows all workshop managers to see the shared Kanban board.
-     * 2. Authorization Independence: Subcollections (sizes) do not rely on parent lookups;
-     *    they verify the user's admin status directly for performance and atomicity.
-     * 3. Prototyping Flexibility: While access is strictly controlled, data schemas (except for 
-     *    relational IDs) are not enforced to allow for rapid UI/UX iteration.
-     * 4. Relational Integrity: We enforce that internal document IDs match their Firestore paths 
-     *    to prevent data corruption and ensure consistent querying.
-     */
-
-    // --- HELPER FUNCTIONS ---
-
-    /** @description Checks if the user is authenticated with Firebase Auth. */
+    // Helper functions
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the authenticated user has an entry in the roles_admin collection. */
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-    }
-
-    /** @description Ensures the user is an admin and the document being modified/deleted exists. */
-    function isExistingAdmin() {
-      return isAdmin() && resource != null;
-    }
-
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description Access control registry. The existence of a UID here grants full system access.
-     * @path /roles_admin/{adminUid}
-     * @allow (get) Any user checking their own admin status.
-     * @deny (list) Unauthorized users trying to see the full list of admins.
-     * @principle Verified Identity and Role-Based Access.
-     */
-    match /roles_admin/{adminUid} {
-      allow get: if isSignedIn() && request.auth.uid == adminUid;
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
-    }
-
-    /**
-     * @description Kanban stage configurations (e.g., 'Corte', 'Finalizado').
-     * @path /production_stages/{stageId}
-     * @allow (list) All authenticated admins to populate the Kanban board headers.
-     * @deny (write) Any user who is not explicitly registered in roles_admin.
-     * @principle Structural Segregation for global configuration.
-     */
-    match /production_stages/{stageId} {
-      allow get, list: if isAdmin();
-      allow create: if isAdmin() && request.resource.data.id == stageId;
-      allow update, delete: if isExistingAdmin();
-    }
-
-    /**
-     * @description Production orders tracking client details and current progress.
-     * @path /production_orders/{productionOrderId}
-     * @allow (create) An admin creating a new order with a matching internal ID.
-     * @deny (update) Changing the ID field once created (Immutability).
-     * @principle Relational Integrity and Role-based writes.
-     */
-    match /production_orders/{productionOrderId} {
-      allow get, list: if isAdmin();
-      allow create: if isAdmin() && request.resource.data.id == productionOrderId;
-      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingAdmin();
-
-      /**
-       * @description Detailed shoe size counts belonging to a specific production order.
-       * @path /production_orders/{productionOrderId}/sizes/{productionOrderSizeId}
-       * @allow (list) Admins viewing the size breakdown for a specific order.
-       * @deny (create) Mismatched productionOrderId in the data vs. the URL path.
-       * @principle Path-based relational consistency.
-       */
-      match /sizes/{productionOrderSizeId} {
-        allow get, list: if isAdmin();
-        allow create: if isAdmin() && request.resource.data.productionOrderId == productionOrderId;
-        allow update: if isExistingAdmin() && request.resource.data.productionOrderId == resource.data.productionOrderId;
-        allow delete: if isExistingAdmin();
+    // Permitir acceso a órdenes de producción para usuarios autenticados
+    match /production_orders/{orderId} {
+      allow read, write: if isSignedIn();
+      
+      match /sizes/{sizeId} {
+        allow read, write: if isSignedIn();
       }
+    }
+
+    // Permitir acceso a etapas (configuración global)
+    match /production_stages/{stageId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
     }
   }
 }
-
-/** 
- * PROTOTYPING MODE NOTICE:
- * These rules focus on "Who can access what." 
- * Data validation for non-relational fields (like names, descriptions, or hex codes) 
- * is intentionally omitted to allow for schema changes during development.
- */

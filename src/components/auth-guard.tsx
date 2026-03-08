@@ -1,43 +1,53 @@
 "use client"
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useUser, useAuth } from '@/firebase';
+import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Lock, Factory } from 'lucide-react';
+import { Lock, Factory, Loader2 } from 'lucide-react';
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const [isAuthorized, setIsAuthorized] = useState(false);
-  const [user, setUser] = useState('');
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const [username, setUsername] = useState('');
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  useEffect(() => {
-    const auth = localStorage.getItem('calzado_flow_auth');
-    if (auth === 'true') {
-      setIsAuthorized(true);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (user === 'admin' && pass === '1234') {
-      localStorage.setItem('calzado_flow_auth', 'true');
-      setIsAuthorized(true);
+    setIsLoggingIn(true);
+    setError('');
+
+    // Simulamos validación de credenciales antes de firmar con Firebase
+    if (username === 'admin' && pass === '1234') {
+      try {
+        initiateAnonymousSignIn(auth);
+        // El estado del usuario cambiará a través del provider
+      } catch (err) {
+        setError('Error al conectar con el servidor');
+        setIsLoggingIn(false);
+      }
     } else {
       setError('Credenciales incorrectas');
+      setIsLoggingIn(false);
     }
   };
 
-  if (!isLoaded) return null;
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
 
-  if (!isAuthorized) {
+  if (!user) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center bg-background p-4 relative overflow-hidden">
-        {/* Abstract Background Elements */}
         <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/5 rounded-full blur-3xl" />
         
@@ -48,7 +58,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             </div>
             <div>
               <CardTitle className="text-2xl font-bold tracking-tight">Acceso al Sistema</CardTitle>
-              <CardDescription>CalzadoFlow Pro - Gestión Industrial</CardDescription>
+              <CardDescription>CalzadoFlow Pro - Zapatería El Camino</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
@@ -57,10 +67,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
                 <Label htmlFor="user">Usuario</Label>
                 <Input 
                   id="user" 
-                  value={user} 
-                  onChange={(e) => setUser(e.target.value)}
+                  value={username} 
+                  onChange={(e) => setUsername(e.target.value)}
                   placeholder="admin"
                   className="bg-secondary/50"
+                  disabled={isLoggingIn}
                 />
               </div>
               <div className="space-y-2">
@@ -72,11 +83,17 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
                   onChange={(e) => setPass(e.target.value)}
                   placeholder="••••"
                   className="bg-secondary/50"
+                  disabled={isLoggingIn}
                 />
               </div>
               {error && <p className="text-sm text-destructive text-center">{error}</p>}
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
-                <Lock className="mr-2 h-4 w-4" /> Entrar
+              <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={isLoggingIn}>
+                {isLoggingIn ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Lock className="mr-2 h-4 w-4" />
+                )}
+                {isLoggingIn ? 'Iniciando sesión...' : 'Entrar'}
               </Button>
             </form>
           </CardContent>
